@@ -192,8 +192,9 @@ automation:
       alarm's enabled switch; skipped when Charles is confirmed away.
     triggers:
       - trigger: time
-        at: input_datetime.charles_leave_time
-        offset: '-00:05:00'
+        at:
+          entity_id: input_datetime.charles_leave_time
+          offset: '-00:05:00'
         id: leave_5min
       - trigger: time
         at: input_datetime.charles_leave_time
