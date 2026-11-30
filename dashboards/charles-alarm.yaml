@@ -43,12 +43,6 @@ views:
             grid_options:
               columns: 12
           - type: tile
-            entity: input_datetime.charles_leave_time
-            name: Leave time (lights flash 5 min before and at this time)
-            icon: mdi:exit-run
-            grid_options:
-              columns: 12
-          - type: tile
             entity: input_boolean.charles_alarm_holiday_mode
             name: Holiday mode (stays off until alarm re-enabled)
             features_position: inline
