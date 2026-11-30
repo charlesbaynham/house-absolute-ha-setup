@@ -17,15 +17,16 @@
 # The alarm does not fire when the person is confirmed away from home by a
 # fresh location report (see the "confirmed away" binary_sensor below).
 #
-# Leave-the-house warning: the "Charles's leave warning" automation flashes the
-# house lights 5 minutes before and at input_datetime.charles_leave_time
-# (default 06:05; the initial value is re-applied on every HA restart, so edit
-# the default here for a lasting change). It follows the alarm's enabled switch,
-# so it is off at weekends and in holiday mode, and is skipped when confirmed
-# away. Not flashed: Gaby's bedroom (light.bedroom_*), the garden lights (not
-# "in the house") and light.master_bedroom_lamp - turning that lamp on after
-# 5am would fire the rain warning early (packages/rain_warning.yaml); the
-# master bedroom ceiling lights are flashed instead.
+# Leave House Time: when input_boolean.charles_leave_house_enabled is on, the
+# "Charles's leave warning" automation flashes the house lights 5 minutes
+# before and at input_datetime.charles_leave_house_time. Independent of the
+# alarm's own switch and holiday mode. Both helpers keep their last value across
+# restarts; the "Morning alarm check" scheduled task sets the time and switch
+# each evening and turns the switch off again the next night. Skipped when
+# confirmed away. Not flashed: Gaby's bedroom (light.bedroom_*), the garden
+# lights (not "in the house") and light.master_bedroom_lamp - turning that lamp
+# on after 5am would fire the rain warning (packages/rain_warning.yaml) early;
+# the master bedroom ceiling lights are flashed instead.
 #
 # The lamp coming on after 5am also triggers the rain warning
 # (packages/rain_warning.yaml), which briefly shows the forecast colour before
@@ -37,17 +38,19 @@ input_datetime:
     has_date: false
     has_time: true
     icon: mdi:alarm
-  charles_leave_time:
-    name: Charles's Leave Time
+  charles_leave_house_time:
+    name: Leave House Time
     has_date: false
     has_time: true
-    initial: '06:05:00'
     icon: mdi:exit-run
 
 input_boolean:
   charles_alarm_enabled:
     name: Charles's Alarm Enabled
     icon: mdi:alarm-check
+  charles_leave_house_enabled:
+    name: Leave House Time On
+    icon: mdi:lightbulb-alert
   charles_alarm_holiday_mode:
     name: "Charles's Alarm - DISABLE INDEFINITELY (holiday mode - won't turn back on automatically!)"
     icon: mdi:airplane
@@ -188,20 +191,20 @@ automation:
     alias: Charles's leave warning
     description: >
       Flash the house lights (not Gaby's bedroom, the garden or the master
-      bedroom lamp) 5 minutes before and at Charles's leave time. Follows the
-      alarm's enabled switch; skipped when Charles is confirmed away.
+      bedroom lamp) 5 minutes before and at the Leave House Time, when the
+      Leave House Time switch is on; skipped when Charles is confirmed away.
     triggers:
       - trigger: time
         at:
-          entity_id: input_datetime.charles_leave_time
+          entity_id: input_datetime.charles_leave_house_time
           offset: '-00:05:00'
         id: leave_5min
       - trigger: time
-        at: input_datetime.charles_leave_time
+        at: input_datetime.charles_leave_house_time
         id: leave_now
     conditions:
       - condition: state
-        entity_id: input_boolean.charles_alarm_enabled
+        entity_id: input_boolean.charles_leave_house_enabled
         state: 'on'
       - condition: not
         conditions:

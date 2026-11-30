@@ -42,10 +42,18 @@ views:
             icon: mdi:alarm
             grid_options:
               columns: 12
-          - type: tile
-            entity: input_datetime.charles_leave_time
-            name: Leave time (lights flash 5 min before and at this time)
-            icon: mdi:exit-run
+          - type: horizontal-stack
+            cards:
+              - type: tile
+                entity: input_datetime.charles_leave_house_time
+                name: Leave House Time
+                icon: mdi:exit-run
+              - type: tile
+                entity: input_boolean.charles_leave_house_enabled
+                name: Flash lights (5 min before and at leave time)
+                features_position: inline
+                features:
+                  - type: toggle
             grid_options:
               columns: 12
           - type: tile
