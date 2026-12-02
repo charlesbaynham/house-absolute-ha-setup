@@ -17,6 +17,17 @@
 # The alarm does not fire when the person is confirmed away from home by a
 # fresh location report (see the "confirmed away" binary_sensor below).
 #
+# Leave House Time: when input_boolean.charles_leave_house_enabled is on, the
+# "Charles's leave warning" automation flashes the house lights 5 minutes
+# before and at input_datetime.charles_leave_house_time. Independent of the
+# alarm's own switch and holiday mode. Both helpers keep their last value across
+# restarts; the "Morning alarm check" scheduled task sets the time and switch
+# each evening and turns the switch off again the next night. Skipped when
+# confirmed away. Not flashed: Gaby's bedroom (light.bedroom_*), the garden
+# lights (not "in the house") and light.master_bedroom_lamp - turning that lamp
+# on after 5am would fire the rain warning (packages/rain_warning.yaml) early;
+# the master bedroom ceiling lights are flashed instead.
+#
 # The lamp coming on after 5am also triggers the rain warning
 # (packages/rain_warning.yaml), which briefly shows the forecast colour before
 # restoring the cosy scene.
@@ -27,11 +38,19 @@ input_datetime:
     has_date: false
     has_time: true
     icon: mdi:alarm
+  charles_leave_house_time:
+    name: Leave House Time
+    has_date: false
+    has_time: true
+    icon: mdi:exit-run
 
 input_boolean:
   charles_alarm_enabled:
     name: Charles's Alarm Enabled
     icon: mdi:alarm-check
+  charles_leave_house_enabled:
+    name: Leave House Time On
+    icon: mdi:lightbulb-alert
   charles_alarm_holiday_mode:
     name: "Charles's Alarm - DISABLE INDEFINITELY (holiday mode - won't turn back on automatically!)"
     icon: mdi:airplane
@@ -166,4 +185,74 @@ automation:
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.charles_alarm_holiday_mode
+    mode: single
+
+  - id: '1791360000005'
+    alias: Charles's leave warning
+    description: >
+      Flash the house lights (not Gaby's bedroom, the garden or the master
+      bedroom lamp) 5 minutes before and at the Leave House Time, when the
+      Leave House Time switch is on; skipped when Charles is confirmed away.
+    triggers:
+      - trigger: time
+        at:
+          entity_id: input_datetime.charles_leave_house_time
+          offset: '-00:05:00'
+        id: leave_5min
+      - trigger: time
+        at: input_datetime.charles_leave_house_time
+        id: leave_now
+    conditions:
+      - condition: state
+        entity_id: input_boolean.charles_leave_house_enabled
+        state: 'on'
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: binary_sensor.charles_confirmed_away
+            state: 'on'
+    actions:
+      - variables:
+          # Longer flash at the 0-minute warning. A manual run has no
+          # trigger.id and gets the short one.
+          flashes: "{{ 6 if trigger.id | default('') == 'leave_now' else 3 }}"
+          lights:
+            - light.bathroom_lights
+            - light.hall_light_1
+            - light.hall_light_2
+            - light.kitchen_main_lights_right
+            - light.kitchen_surface_lights
+            - light.living_room_hue_lamp
+            - light.living_room_lamp_1
+            - light.living_room_lamp_tall
+            - light.living_room_light_switch_left
+            - light.master_bedroom_main_lights_right
+      # Snapshot first: a failure here means no flash rather than lights we
+      # cannot put back.
+      - action: scene.create
+        data:
+          scene_id: charles_leave_warning_restore
+          snapshot_entities: "{{ lights }}"
+      # Each toggle pair is one flash and leaves every light as it started
+      # (on lights blink off, off lights blink on). continue_on_error so a
+      # failure can never skip the restore below.
+      - repeat:
+          count: "{{ flashes }}"
+          sequence:
+            - action: light.toggle
+              continue_on_error: true
+              target:
+                entity_id: "{{ lights }}"
+            - delay:
+                milliseconds: 600
+            - action: light.toggle
+              continue_on_error: true
+              target:
+                entity_id: "{{ lights }}"
+            - delay:
+                milliseconds: 600
+      # Exact colour / brightness / off state as before the flash.
+      - action: scene.turn_on
+        target:
+          entity_id: scene.charles_leave_warning_restore
     mode: single
