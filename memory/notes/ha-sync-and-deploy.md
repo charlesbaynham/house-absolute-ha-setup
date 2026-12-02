@@ -2,7 +2,7 @@
 name: ha-sync-and-deploy
 description: How changes move between this repo and the live Home Assistant instance (gitsync.sh push, Git pull add-on pull + restart), and the live API access. Read before assuming a merge is or isn't live, or touching gitsync.sh.
 aliases: [gitsync, git pull add-on, deploy, live instance, HA API]
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 
 # Repo ↔ live instance
@@ -61,6 +61,11 @@ API calls take effect immediately and do not touch the repo; they appear here on
   data; 1.5 days was complete. To ask "does the master bedroom heating flap?", read
   `binary_sensor.charles_away_for_heating` (the latched sensor the policy follows) and
   `input_text.master_bedroom_heating_status`, not the raw `charles_confirmed_away`.
+- `[found: live, 2026-11-13]` Orphaned repair issues are not deleted when an automation is removed from YAML (three
+  `unknown action` repairs from 2026-11-08 stayed). Clear them through the repairs fix flow, `POST
+  /api/repairs/issues/fix` then `/fix/<flow_id>` (what the UI Submit button does). Listing them needs the websocket
+  `repairs/list_issues`; in this environment only aiohttp in a scratch venv worked (system python has none). Left
+  alone, not ours: PVE/PBS backup notifications to `notify.mobile_app_pixel_6` (since 2026-09-24).
 - Scripts for all of this are in the `ha-test-harness` skill.
 
 ## Workspace overlay (added 2026-11-08)
@@ -71,4 +76,6 @@ those files triggers an HA restart is not verified — check on the first memory
 - `[found: list_repos, 2026-11-11]` `charlesbaynham/house-absolute-ha-setup` is a **public** GitHub repository
   (the workspace setup had assumed private); everything in `memory/` and `docs/` is world-readable.
 - `[found: session, 2026-11-08]` Open: `agent-tools/automode/install.sh --snippet` output was to be pasted into the
-  cloud environment's setup script by Charles; `automode-check` reports drift until then.
+  cloud environment's setup script by Charles; `automode-check` reports drift until then. `[stated]` (Charles, 2026-11-13) the auto-mode `soft_deny` rules
+  for secret handling (plaintext secrets in tool results, bypassing the Secret Server gate) were added to
+  `agent-tools/automode`; they load only through `install.sh` at environment setup.

@@ -10,8 +10,8 @@ version migrations this memory has been through; a workspace born on a major
 already has that major's structure. Git history keeps the earlier values.
 -->
 
-last_run: 2026-11-13T01:21:02Z
-last_commit: ba62dc3d757f7c74afacf7dc188dfcf77a392903
-last_sessions: 4
+last_run: 2026-12-02T23:41:24Z
+last_commit: c4f8e3a4abaa69d559e55065ff6f0ce15cb2fc3c
+last_sessions: 0
 retry: 
 migrated: 1.0.0

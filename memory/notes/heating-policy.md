@@ -2,7 +2,7 @@
 name: heating-policy
 description: The heating policy blueprint that decides off / setback / comfort per room from presence, back door, occupied and switched-off switches (PR #106) — rules, helpers, by-hand behaviour, gotchas, open follow-ups. Read when asking why a room's heating is on or off, or adding a presence rule.
 aliases: [heating policy, setback, away mode, occupied, presence heating, far away, back door, trv-room-policy]
-updated: 2026-11-21
+updated: 2026-12-02
 ---
 
 # Heating policy — off / setback / comfort (since 2026-11-10, PR #106)
@@ -60,7 +60,7 @@ bedroom follows Charles); `house_far_away` → off; nobody home → setback (com
   (on then off within about a second) can do this, not just a TRV outage. Fixed 2026-11-14 by PR #108 (merged): blueprint input `echo_dead_time` (default 10 s, Charles's proposal) makes a PID setpoint that differs from the policy's last write, within 10 s of it, an echo instead of an edit; step 4 overwrites it. Verified live 2026-11-14 on the living room (rooms off, nobody home): the TRV echoed the old value 0.65 s after a policy write, the mirror put it on the PID, and the policy restored the wanted value 20 ms later with comfort untouched; a PID edit 14 s after a write was adopted. Cost: a real edit within 10 s of a policy write is overwritten. An echo later than 10 s (TRV outage) is still the open limitation. The inflated comfort helpers (26 / 25 / 24) were reset
   on 2026-11-15 to the original 24 / 23 / 22 (Charles asked; he had set the living room himself that morning);
   they are `input_number.{room}_comfort_setpoint`.
-- Test heating/presence logic on the mock house first: `tests/ha_mock` (README there). Valve behaviour and the open smart-mode-off issue are in [trv-pid-heating](memory/notes/trv-pid-heating.md).
+- Test heating/presence logic on the mock house first: `tests/ha_mock` (README there). `setup_mock.sh --ha-version 2026.11.1` gives a venv where pytest cannot start; use 2026.10.0. `[found: session, 2026-11-14]` Valve behaviour and the open smart-mode-off issue are in [trv-pid-heating](memory/notes/trv-pid-heating.md).
 
 ## Open follow-ups (context, not an agenda)
 

@@ -21,8 +21,14 @@ pattern are in `memory/notes/`.
   for "why". Echo guard: a PID setpoint differing from the policy's last write within 10 s is an echo, not an edit (PR #108, live
   2026-11-14; a presence flicker had inflated comfort by 2 °C on 2026-11-13, see [heating-policy](memory/notes/heating-policy.md)).
   Open: an echo later than 10 s (TRV outage) can still inflate comfort.
-- Smart mode is on in all three rooms (live 2026-11-13; it was off until at least 2026-11-12), so the PID's
-  demand reaches the valves again (see [trv-pid-heating](memory/notes/trv-pid-heating.md)).
+- Smart mode is on in all three rooms (since 2026-11-13), so the PID's demand reaches the valves; the valve opening
+  limit is helper + 1 (PR #109, 2026-11-16; see [trv-pid-heating](memory/notes/trv-pid-heating.md)).
+- The back door closing holds the heating off for 1 h (`input_boolean.back_door_heating_hold`; PR #110, 2026-11-21).
+- Comfort setpoints follow six Scheduler schedules (weekday / weekend per room; live 2026-11-22) that write
+  `input_number.{room}_comfort_setpoint`, never the PID; creating or editing one fires its active slot at once
+  (see [heating-schedule](memory/notes/heating-schedule.md)).
+- "Charles's leave warning" flashes the house lights at and 5 min before `input_datetime.charles_leave_house_time` when
+  `input_boolean.charles_leave_house_enabled` is on (PR #116, live 2026-12-02; see [charles-alarm](memory/notes/charles-alarm.md)).
 
 ## On the horizon
 
@@ -45,6 +51,7 @@ pattern are in `memory/notes/`.
 - Repo: `charlesbaynham/house-absolute-ha-setup` (public on GitHub), default branch `master`.
 - Mock house: `tests/ha_mock` (real HA 2026.10 core + this repo's YAML); design record
   `docs/heating-control-state-machines.md`.
+- HACS is gone: HA's built-in `marketplace` integration replaced it (Charles, 2026-11-22).
 - Notes: [ha-sync-and-deploy](memory/notes/ha-sync-and-deploy.md),
   [ha-repo-architecture](memory/notes/ha-repo-architecture.md),
   [trv-pid-heating](memory/notes/trv-pid-heating.md); investigations in `docs/`.

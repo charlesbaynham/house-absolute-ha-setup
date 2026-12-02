@@ -1,8 +1,8 @@
 ---
 name: trv-pid-heating
-description: The per-room TRV PID heating pattern (packages/climate_{room}.yaml) — components, gains, valve arbitration, boost and smart modes (incl. the open smart-mode-off issue), adding a room, calibration drift, troubleshooting. Read before touching any room's heating; the off/setback/comfort policy is in heating-policy.
+description: The per-room TRV PID heating pattern (packages/climate_{room}.yaml) — components, gains, valve arbitration, boost and smart modes, the opening-offset +1 change, adding a room, calibration drift, troubleshooting. Read before touching any room's heating; the off/setback/comfort policy is in heating-policy.
 aliases: [TRV, PID, smart_thermostat, boost mode, smart mode, Sonoff TRVZB, radiator, parked valve]
-updated: 2026-11-13
+updated: 2026-12-02
 ---
 
 # TRV PID controller pattern
@@ -64,18 +64,18 @@ changes, PID climate off/on, smart mode, boost, parked position, HA start and ma
 Verified in a real HA 2026.10 core (mocked PID, 23 checks incl. keep-alive rewrites during boost and
 with a parked position) and live after merge, see the log.
 
-## Smart mode off: valves are parked, the PID's demand is ignored
+## Smart mode and the valve opening limit
 
-`[found: live, 2026-11-13]` Smart mode is now **on** in all three rooms (the booleans' `last_changed` is the 09:57 HA start; living room and bedroom valves followed the PID at 100 % while heating). The section below is the history of the off period.
+`[found: live, 2026-11-13]` Smart mode is **on** in all three rooms (since the 2026-11-13 09:57 HA start). It was off at
+least 2026-11-04 to 2026-11-12, which parked the valve at 0 whatever the PID demanded (#103 had removed the old side
+effect that let a smart-off thermostat heat); Charles turned it on, so the PID's demand reaches the valves.
 
-`[found: live state + git history, 2026-11-12]` `input_boolean.smart_mode_{room}` was off in all three rooms
-(since at least 2026-11-04). With it off the room-control blueprint holds the valve at the parked position
-(0), so a room below setpoint with the PID in `heat` and `control_output` 100 still gets no hot water (master
-bedroom 20.9 °C against 22, valve 0; bedroom the same). `[inferred]` Before #103 the smart-off thermostat ran
-as a plain on/off controller whose output reached the valve, so the rooms heated by accident; #103 removed that
-side effect. **Open, Charles to choose:** (1) turn smart mode on in the affected rooms (no code; the session
-recommended it for the master bedroom), or (2) change `trv-room-control` so smart-off follows the thermostat
-output (restores the old behaviour, makes the parked position meaningless). Not answered as of 2026-11-12.
+`[stated]` (Charles, 2026-11-16) The valve-sync blueprint's opening limit is helper + 1, was + 5 (PR #109, live
+22:49Z, verified: all three TRVs report opening 1 / closing 100 at helper 0). Reason: after the master bedroom
+radiator went cold at 12:00 with no HA cause, the TRV's own thermostat was found cracking the valve to its 5 % opening
+degree whenever local < setpoint - 0.4, even with the PID off; +1 lets it barely open. A blueprint change needs no
+restart (the sync re-asserts within minutes). Evidence and the open question (what cut the hot supply to that
+radiator, outside HA?) are in [docs/trv-radiators-stay-hot.md](docs/trv-radiators-stay-hot.md). `[found: live, 2026-11-16]`
 
 ## Adding a room
 

@@ -2,7 +2,7 @@
 name: ha-repo-architecture
 description: Layout of this Home Assistant config repo — root files, packages, custom components, Zigbee2MQTT, automation/blueprint and template-sensor shapes, dashboards. Read when finding where a feature is wired or adding config.
 aliases: [repo layout, configuration.yaml, packages, custom components, blueprints, zigbee2mqtt]
-updated: 2026-11-22
+updated: 2026-12-02
 ---
 
 # Repo architecture
@@ -29,8 +29,10 @@ Config-as-code: YAML edits, no build. Home Assistant validates on restart.
 - `adaptive_lighting/` — colour/brightness by time of day; config-flow integration. `__init__.py`
   entry, `switch.py` logic.
 - `scheduler/` — Scheduler component 3.3.9, vendored by hand (PR #111), with one marked local patch
-  (PR #112, upstream nielsfaber/scheduler-component #555). Not tracked by the marketplace. Plan [stated: Charles,
-  2026-11-22]: stay vendored until #555 is merged and released upstream, then switch to the marketplace version.
+  (PR #112, upstream nielsfaber/scheduler-component #555). Not tracked by the marketplace. Plan and the schedules
+  themselves: [heating-schedule](memory/notes/heating-schedule.md).
+- `whistle/` — house-wide `event.whistle` and the node feedback that drives the board's beeps; copy of Whistle-detection
+  ee8d96d (PR #113, 2026-11-27). [found: commit 55b143e, 2026-11-27]
 - No `hacs/`: HACS was replaced by HA's built-in `marketplace` integration (config entry on the live
   instance; update + pre-release switch entities for adaptive_lighting, smart_thermostat PID,
   webhook_conversation and the valetudo-map and mini-graph cards). Installed items land in
@@ -67,6 +69,7 @@ running this repo's YAML); it is not loaded by HA. `docs/heating-control-state-m
 
 ## Other features with their own docs
 
+- Charles's alarm, leave-house flash and the Morning alarm check task: [charles-alarm](memory/notes/charles-alarm.md).
 - Chore tracking: `packages/chore_tracking.yaml` + `dashboards/chore-tracking.yaml`; the
   `chore-tracking` skill covers it.
 - `FAIRY_LIGHTS_DORMANT.md` (repo root): the living-room fairy-lights socket was repurposed as the
