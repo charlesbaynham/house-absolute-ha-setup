@@ -6,6 +6,8 @@ CONF_API_TOKEN = "api_token"
 POLL_S = 30
 FAILURES_BEFORE_ISSUE = 3
 ISSUE_SERVER_UNREACHABLE = "server_unreachable"
+SUBENTRY_PATTERN = "pattern"
+CONF_LABEL = "label"
 
 TOPIC_STATUS = "whistle/+/status"
 TOPIC_DETECTION = "whistle/+/detection"
@@ -32,3 +34,6 @@ def node_of(topic: str) -> str:
 def device_identifier(node: str) -> tuple[str, str]:
     """The identifier the node's own MQTT discovery gives its HA device."""
     return ("mqtt", f"whistle_{node}")
+
+EVENT_HEARD = "whistle_heard"
+TRIGGER_HEARD = "heard"
