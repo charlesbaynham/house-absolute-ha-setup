@@ -54,6 +54,9 @@ class WhistleApi:
     async def status(self) -> dict[str, Any]:
         return await self._request("GET", "/api/status")
 
+    async def firmware_latest(self) -> dict[str, Any]:
+        return await self._request("GET", "/api/firmware/latest")
+
     async def patterns(self) -> list[dict[str, Any]]:
         return await self._request("GET", f"/api/patterns?dataset={quote(self.dataset, safe='')}")
 
@@ -62,3 +65,16 @@ class WhistleApi:
 
     async def delete_label(self, label: str) -> None:
         await self._request("DELETE", self._label_path(label))
+
+    async def learn_start(self, label: str, node: str, takes: int, timeout_s: int) -> str:
+        body = {"label": label, "node": node, "takes": takes, "timeout_s": timeout_s}
+        return (await self._request("POST", "/api/learn", json=body))["id"]
+
+    async def learn_session(self, session: str) -> dict[str, Any]:
+        return await self._request("GET", f"/api/learn/{quote(session, safe='')}")
+
+    async def learn_accept(self, session: str, force: bool) -> dict[str, Any]:
+        return await self._request("POST", f"/api/learn/{quote(session, safe='')}/accept", json={"force": force})
+
+    async def learn_cancel(self, session: str) -> None:
+        await self._request("DELETE", f"/api/learn/{quote(session, safe='')}")

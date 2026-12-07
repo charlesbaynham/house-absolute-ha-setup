@@ -15,7 +15,7 @@ from homeassistant.components.automation import DATA_COMPONENT as AUTOMATIONS
 from homeassistant.components.automation import automations_with_device, automations_with_entity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import config_validation as cv
@@ -32,6 +32,7 @@ from .const import (
     CONF_LABEL,
     CONF_MATCH_S,
     CONF_MAX_AGE_S,
+    CONF_NODE,
     CONF_URL,
     DEFAULTS,
     DOMAIN,
@@ -43,12 +44,13 @@ from .const import (
     device_identifier,
     node_of,
 )
+from . import learn
 from .coordinator import ServerCoordinator
 from .dedup import Detection, Group, Grouper, Verdict
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.EVENT, Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [Platform.EVENT, Platform.BINARY_SENSOR, Platform.SENSOR, Platform.UPDATE]
 
 type WhistleConfigEntry = ConfigEntry[WhistleHub]
 
@@ -69,6 +71,8 @@ class WhistleHub:
         self.loaded = (dict(entry.data), dict(entry.options))
         self.grouper = Grouper(self.opt[CONF_MATCH_S], self.opt[CONF_COLLECT_S], self.opt[CONF_CONFIDENT_DB])
         self.online: set[str] = set()
+        self.nodes: set[str] = set()  # every node whose status has been seen
+        self.node_listeners: list = []  # callables taking a node id, called once per new node
         self.seen: deque[tuple[str, str]] = deque(maxlen=256)
         self.server = ServerCoordinator(hass, entry) if entry.data.get(CONF_URL) else None
         self.listeners: list = []  # callables taking (Verdict, list[Heard])
@@ -80,6 +84,10 @@ class WhistleHub:
     @callback
     def _on_status(self, msg: mqtt.ReceiveMessage) -> None:
         node = node_of(msg.topic)
+        if node not in self.nodes:
+            self.nodes.add(node)
+            for listener in self.node_listeners:
+                listener(node)
         if msg.payload == "online":
             self.online.add(node)
         else:
@@ -178,10 +186,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async def identify(call: ServiceCall) -> None:
         await mqtt.async_publish(hass, f"whistle/{call.data['node']}/cmd", '{"cmd":"identify"}', qos=1)
 
+    async def learn_pattern(call: ServiceCall) -> dict[str, str]:
+        try:
+            session = await learn.start(hass, _server(hass), call.data[CONF_LABEL].strip(), call.data[CONF_NODE])
+        except Conflict as e:
+            raise ServiceValidationError("That node is already learning, or a pattern with that name exists") from e
+        except WhistleApiError as e:
+            raise HomeAssistantError(f"whistle-lab server: {e}") from e
+        return {"session": session}
+
     pattern = {vol.Required("pattern"): cv.string}
     hass.services.async_register(DOMAIN, "rename_pattern", rename_pattern,
                                  vol.Schema({**pattern, vol.Required(CONF_LABEL): cv.string}))
     hass.services.async_register(DOMAIN, "delete_pattern", delete_pattern, vol.Schema(pattern))
+    hass.services.async_register(
+        DOMAIN, "learn", learn_pattern, vol.Schema({vol.Required(CONF_LABEL): cv.string, vol.Required(CONF_NODE): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN, "identify", identify, vol.Schema({vol.Required("node"): cv.string}))
     return True
 
