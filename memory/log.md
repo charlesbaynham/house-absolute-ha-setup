@@ -28,3 +28,4 @@ Rules for writers:
 -->
 
 <!-- compaction-baseline: filed 2026-12-02T23:42:54Z -->
+- [2026-12-19] GOTCHA: bedside Hue dimmer 'on' (top) button does nothing: script.master_bedroom_full calls scene.master_bedroom_full, but the live entity_id of scene 'Master bedroom full' (unique_id 1771801736357) is scene.master_bedroom_on (stale registry id; scene.turn_on on a missing entity is a silent no-op, trace shows no error). Same script serves the door switch's right button. Fix pending Charles's choice: rename registry id live vs point script at _on (PR). scenes.yaml already worked around this for 'minimum' by issuing a new id.
