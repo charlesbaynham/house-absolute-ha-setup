@@ -36,6 +36,17 @@
 #   an independent mode cycle here, which got out of step with the relay and
 #   turned the lamp ON to ~1% when the lights were switched off at the door.
 #
+# SCENE ENTITY IDS ARE REGISTRY STATE, NOT YAML
+#   scenes.yaml only fixes a scene's `id` and `name`; its entity_id lives in the
+#   live entity registry (.storage) and survives renames. The "full" scene kept
+#   the id scene.master_bedroom_on from an older name until it was renamed live
+#   on 2026-12-19 - meanwhile script.master_bedroom_full targeted a scene that did
+#   not exist, and scene.turn_on on a missing entity is a silent no-op, so the
+#   bedside "on" button did nothing. After any scene rename or re-id, check the
+#   live ids match the three above (/api/states, prefix scene.master_bedroom_).
+#   A fresh registry (e.g. the mock house) derives them from the names, so it
+#   cannot reveal this drift.
+#
 # SCENE COLOUR TEMPERATURE
 #   The lamp scenes in scenes.yaml must express colour temperature as
 #   `color_temp_kelvin`. The mireds-based `color_temp` was removed in HA 2026.3;
