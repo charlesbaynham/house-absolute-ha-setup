@@ -248,3 +248,31 @@
           option: cosy_brighter
   mode: queued
   max: 3
+- id: one_off_remind_charles_knife_order
+  alias: 'One-off: remind Charles to finish Harry''s knife order'
+  description: One-off reminder created by Claude on 2026-12-20. Disables itself after
+    firing.
+  triggers:
+  - trigger: state
+    entity_id: person.charles
+    to: home
+    for:
+      minutes: 5
+  conditions: []
+  actions:
+  - action: media_player.volume_set
+    target:
+      entity_id: media_player.living_room_speaker
+    data:
+      volume_level: 0.5
+  - action: tts.speak
+    target:
+      entity_id: tts.google_translate_en_com
+    data:
+      media_player_entity_id: media_player.living_room_speaker
+      message: 'Charles, reminder: finish the checkout for Harry''s Helle knife from
+        Natural Man. Just add your card details and pay.'
+  - action: automation.turn_off
+    target:
+      entity_id: automation.one_off_remind_charles_to_finish_harry_s_knife_order
+  mode: single
