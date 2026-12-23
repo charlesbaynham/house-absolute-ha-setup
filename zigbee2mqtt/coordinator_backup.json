@@ -4,7 +4,7 @@
     "version": 1,
     "source": "zigbee-herdsman@11.2.0",
     "internal": {
-      "date": "2026-12-22T14:32:27.994Z",
+      "date": "2026-12-23T14:32:29.074Z",
       "znpVersion": 1
     }
   },
@@ -25,7 +25,7 @@
   "network_key": {
     "key": "bd428fd538cbe942f9b0413f1ff4cb5f",
     "sequence_number": 0,
-    "frame_counter": 13902159
+    "frame_counter": 13921179
   },
   "devices": [
     {
@@ -71,7 +71,7 @@
     {
       "nwk_address": "b19f",
       "ieee_address": "0017880106f61e30",
-      "is_child": false,
+      "is_child": true,
       "link_key": {
         "key": "3db0e7674a34d1000ef8c8dad0e3e987",
         "rx_counter": 0,
