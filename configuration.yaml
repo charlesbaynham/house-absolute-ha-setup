@@ -27,6 +27,13 @@ lovelace:
       show_in_sidebar: true
       require_admin: true
       filename: dashboards/charles-alarm.yaml
+    internet-lockdown:
+      mode: yaml
+      title: Internet lockdown
+      icon: mdi:shield-lock
+      show_in_sidebar: true
+      require_admin: true
+      filename: dashboards/internet-lockdown.yaml
       
 
 automation: !include automations.yaml
