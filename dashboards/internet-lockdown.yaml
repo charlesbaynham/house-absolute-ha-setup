@@ -1,0 +1,100 @@
+# Kill switch for the house's public services (packages/internet_lockdown.yaml).
+title: Internet lockdown
+views:
+  - title: Internet lockdown
+    path: lockdown
+    icon: mdi:shield-lock
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            content: |
+              {% if is_state('switch.internet_full_dark', 'on') %}
+              ## ⛔ Full dark
+              Nothing is reachable from the internet, Headscale included. New Tailscale logins
+              need the break-glass account.
+              {% elif is_state('switch.internet_lockdown', 'on') %}
+              ## 🔒 Locked down
+              Only Headscale is reachable from the internet. Incoming mail is waiting at the sender.
+              {% elif is_state('switch.internet_lockdown', 'off') %}
+              ## 🌍 Open
+              Public services are reachable as normal.
+              {% else %}
+              ## ⚠️ Unknown
+              homeserver is not answering, so the real state cannot be read.
+              {% endif %}
+              While locked, reach Home Assistant over Tailscale at `http://100.64.0.4:8123`.
+          - type: button
+            name: Lock down
+            icon: mdi:shield-lock
+            visibility:
+              - condition: state
+                entity: switch.internet_lockdown
+                state: "off"
+            tap_action:
+              action: perform-action
+              perform_action: switch.turn_on
+              target:
+                entity_id: switch.internet_lockdown
+              confirmation:
+                text: >-
+                  Cut off every public service except Headscale? You will need Tailscale to get back in from outside.
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: button
+            name: Full dark
+            icon: mdi:web-off
+            visibility:
+              - condition: state
+                entity: switch.internet_full_dark
+                state: "off"
+            tap_action:
+              action: perform-action
+              perform_action: switch.turn_on
+              target:
+                entity_id: switch.internet_full_dark
+              confirmation:
+                text: >-
+                  Cut off everything, Headscale included? From outside you will need the break-glass Tailscale account.
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: button
+            name: Leave full dark, stay locked down
+            icon: mdi:shield-lock
+            visibility:
+              - condition: state
+                entity: switch.internet_full_dark
+                state: "on"
+            tap_action:
+              action: perform-action
+              perform_action: switch.turn_off
+              target:
+                entity_id: switch.internet_full_dark
+              confirmation:
+                text: >-
+                  Let Headscale back on the internet?
+            grid_options:
+              columns: 12
+              rows: 2
+          - type: button
+            name: Reopen everything
+            icon: mdi:earth
+            visibility:
+              - condition: state
+                entity: switch.internet_lockdown
+                state: "on"
+            tap_action:
+              action: perform-action
+              perform_action: switch.turn_off
+              target:
+                entity_id: switch.internet_lockdown
+              confirmation:
+                text: >-
+                  Put every public service back on the internet?
+            grid_options:
+              columns: 12
+              rows: 2

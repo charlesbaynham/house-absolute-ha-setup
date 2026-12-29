@@ -1,0 +1,49 @@
+# Kill switch for everything the house publishes through wallfacer (VM 102). homeserver does the
+# switching and is polled for the real mode: off, headscale (only Headscale public) or dark.
+#
+# Full dark includes lockdown: turning it off falls back to lockdown; turning lockdown off reopens
+# everything. If homeserver does not answer, both switches are unavailable, never "off".
+# Deliberately without an area: the auto-generated dashboards would show a toggle with no
+# confirmation. Use dashboards/internet-lockdown.yaml.
+command_line:
+  - switch:
+      name: Internet lockdown
+      unique_id: internet_lockdown
+      icon: mdi:shield-lock
+      command_on: /config/internet_lockdown.sh headscale
+      command_off: /config/internet_lockdown.sh off
+      command_state: /config/internet_lockdown.sh status
+      value_template: "{{ value in ['headscale', 'dark'] }}"
+      availability: "{{ value in ['off', 'headscale', 'dark'] }}"
+      scan_interval: 30
+
+  - switch:
+      name: Internet full dark
+      unique_id: internet_full_dark
+      icon: mdi:web-off
+      command_on: /config/internet_lockdown.sh dark
+      command_off: /config/internet_lockdown.sh headscale
+      command_state: /config/internet_lockdown.sh status
+      value_template: "{{ value == 'dark' }}"
+      availability: "{{ value in ['off', 'headscale', 'dark'] }}"
+      scan_interval: 30
+
+automation:
+  - id: internet_lockdown_refresh
+    alias: Internet lockdown - refresh both switches
+    description: Each switch changes the other's state, so re-read both at once.
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - switch.internet_lockdown
+          - switch.internet_full_dark
+        to:
+          - "on"
+          - "off"
+    actions:
+      - action: homeassistant.update_entity
+        data:
+          entity_id:
+            - switch.internet_lockdown
+            - switch.internet_full_dark
