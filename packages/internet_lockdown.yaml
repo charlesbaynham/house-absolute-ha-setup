@@ -3,8 +3,9 @@
 #
 # Full dark includes lockdown: turning it off falls back to lockdown; turning lockdown off reopens
 # everything. If homeserver does not answer, both switches are unavailable, never "off".
-# Deliberately without an area: the auto-generated dashboards would show a toggle with no
-# confirmation. Use dashboards/internet-lockdown.yaml.
+# Both are in the Tech area (set in the live registry), so the generated dashboards show them as
+# plain toggles and the Tech card's header toggle flips them too. Only
+# dashboards/internet-lockdown.yaml asks for confirmation.
 command_line:
   - switch:
       name: Internet lockdown
